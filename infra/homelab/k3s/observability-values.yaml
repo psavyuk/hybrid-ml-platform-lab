@@ -1,0 +1,39 @@
+# kube-prometheus-stack values tuned for single-node k3s on the MS-A2.
+
+prometheus:
+  prometheusSpec:
+    retention: 14d
+    resources:
+      requests: { cpu: "200m", memory: "1Gi" }
+      limits:   { cpu: "2",    memory: "4Gi" }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: { storage: 50Gi }
+
+alertmanager:
+  enabled: false  # add later if you want pages
+
+grafana:
+  adminPassword: change-me-please
+  persistence:
+    enabled: true
+    storageClassName: local-path
+    size: 5Gi
+  resources:
+    requests: { cpu: "100m", memory: "256Mi" }
+    limits:   { cpu: "1",    memory: "1Gi" }
+  # Pre-load the dashboards bundled with this repo (TBD: dashboards/)
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+
+nodeExporter:
+  enabled: true
+
+kubeStateMetrics:
+  enabled: true

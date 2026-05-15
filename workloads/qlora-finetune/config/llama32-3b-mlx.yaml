@@ -1,0 +1,19 @@
+# Local Mac/MLX config — smaller everything, fits in 32 GB unified memory.
+# Used by `make train-mac`. Drives mlx-lm's `lora` command.
+
+model: meta-llama/Llama-3.2-3B-Instruct
+
+train: true
+data: ./data/xlam-mlx
+adapter_path: ./adapters/mlx
+
+batch_size: 1
+iters: 1000
+lora_layers: 16
+learning_rate: 2.0e-5
+save_every: 200
+test: true
+test_batches: 50
+
+# QLoRA-style — load base in 4-bit
+quantize: q4

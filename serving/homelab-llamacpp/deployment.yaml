@@ -1,0 +1,112 @@
+# llama.cpp server on the homelab. CPU-only (Ryzen 9 9955HX, 16C/32T).
+# Pulls GGUF from MinIO via an init container, then runs the standard llama.cpp HTTP server.
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llamacpp-config
+  namespace: serving
+data:
+  MODEL_BUCKET: "models"
+  MODEL_KEY: "llama32-3b-fncall/latest/model.Q4_K_M.gguf"
+  THREADS: "16"
+  CTX_SIZE: "4096"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: llamacpp-model
+  namespace: serving
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests: { storage: 10Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llamacpp
+  namespace: serving
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: llamacpp }
+  template:
+    metadata:
+      labels: { app: llamacpp }
+    spec:
+      initContainers:
+        - name: fetch-model
+          image: minio/mc:RELEASE.2025-01-20T14-49-07Z
+          envFrom:
+            - configMapRef: { name: llamacpp-config }
+            - secretRef:    { name: minio-root, optional: true }
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              mc alias set minio http://minio.platform.svc.cluster.local:9000 \
+                "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
+              if [ ! -f /model/model.gguf ]; then
+                mc cp "minio/$MODEL_BUCKET/$MODEL_KEY" /model/model.gguf
+              fi
+          volumeMounts:
+            - { name: model, mountPath: /model }
+      containers:
+        - name: llamacpp
+          image: ghcr.io/ggerganov/llama.cpp:server-b3934
+          args:
+            - "--model"      ; - "/model/model.gguf"
+            - "--threads"    ; - "$(THREADS)"
+            - "--ctx-size"   ; - "$(CTX_SIZE)"
+            - "--host"       ; - "0.0.0.0"
+            - "--port"       ; - "8080"
+            - "--metrics"
+          envFrom:
+            - configMapRef: { name: llamacpp-config }
+          ports:
+            - { containerPort: 8080, name: http }
+          volumeMounts:
+            - { name: model, mountPath: /model, readOnly: true }
+          resources:
+            requests: { cpu: "8",  memory: "8Gi" }
+            limits:   { cpu: "16", memory: "16Gi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: model
+          persistentVolumeClaim:
+            claimName: llamacpp-model
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llamacpp
+  namespace: serving
+spec:
+  selector: { app: llamacpp }
+  ports:
+    - { name: http, port: 8080, targetPort: 8080 }
+---
+# ServiceMonitor for Prometheus scraping (llama.cpp exposes /metrics with --metrics).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: llamacpp
+  namespace: serving
+  labels:
+    release: kube-prom
+spec:
+  selector:
+    matchLabels: { app: llamacpp }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

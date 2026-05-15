@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.python-version
+
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform/
+.terraform.lock.hcl
+crash.log
+
+# Secrets + local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig
+.kube/
+
+# ML artifacts
+models/
+*.gguf
+*.safetensors
+adapters/
+checkpoints/
+.hf/
+wandb/
+mlruns/
+
+# Datasets
+data/raw/
+data/processed/
+data/xlam-mlx/
+
+# Bench output
+bench/results/*.json
+!bench/results/README.md
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*~
+
+# Docker
+.dockerignore

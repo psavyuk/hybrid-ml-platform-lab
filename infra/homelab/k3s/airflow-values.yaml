@@ -1,0 +1,76 @@
+# Helm values for the official apache-airflow chart.
+# Lean config for single-node k3s on the MS-A2.
+# Reuses the platform Postgres rather than the chart's bundled one.
+
+executor: "LocalExecutor"
+
+postgresql:
+  enabled: false
+
+data:
+  metadataConnection:
+    user: hml
+    pass: change-me-please
+    protocol: postgresql
+    host: postgres.platform.svc.cluster.local
+    port: 5432
+    db: hml
+    sslmode: disable
+
+redis:
+  enabled: false
+
+triggerer:
+  enabled: false
+
+webserverSecretKeySecretName: airflow-webserver-secret
+
+# Mount the repo's DAGs from git
+dags:
+  gitSync:
+    enabled: true
+    repo: https://github.com/psavyuk/hybrid-ml-platform-lab.git
+    branch: main
+    subPath: "platform/airflow/dags"
+    wait: 30
+    depth: 1
+
+webserver:
+  defaultUser:
+    enabled: true
+    username: admin
+    email: admin@example.com
+    firstName: Admin
+    lastName: User
+    role: Admin
+    # Set via sealed secret in real use.
+    password: change-me-please
+  resources:
+    requests: { cpu: "200m", memory: "512Mi" }
+    limits:   { cpu: "2",    memory: "2Gi" }
+
+scheduler:
+  resources:
+    requests: { cpu: "200m", memory: "512Mi" }
+    limits:   { cpu: "2",    memory: "2Gi" }
+
+# Env shared across all Airflow components — connects to MLflow + MinIO + AWS.
+env:
+  - name: MLFLOW_TRACKING_URI
+    value: "http://mlflow.platform.svc.cluster.local:5000"
+  - name: AWS_S3_ENDPOINT_HOMELAB
+    value: "http://minio.platform.svc.cluster.local:9000"
+
+# AWS creds for cloud-side DAGs (kicking off Spot, S3 sync).
+# Use a sealed-secret in real use.
+extraSecrets:
+  airflow-aws-credentials:
+    type: Opaque
+    stringData:
+      AWS_ACCESS_KEY_ID: "REPLACE_ME"
+      AWS_SECRET_ACCESS_KEY: "REPLACE_ME"
+      AWS_DEFAULT_REGION: "us-east-1"
+
+extraEnvFrom: |
+  - secretRef:
+      name: airflow-aws-credentials

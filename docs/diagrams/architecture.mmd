@@ -1,0 +1,37 @@
+%% Source for the architecture diagram embedded in README.md.
+%% Render with mermaid-cli:  mmdc -i architecture.mmd -o architecture.png
+flowchart LR
+    subgraph AWS["AWS · us-east-1"]
+        S3[("S3<br/>datasets + artifacts")]
+        ECR["ECR<br/>training image"]
+        SPOT["EC2 Spot g6.xlarge<br/>L4 24GB · ~$0.50/hr"]
+        S3 --> SPOT
+        ECR --> SPOT
+        SPOT -->|adapter| S3
+    end
+
+    subgraph HL["Homelab · MS-A2 · Ryzen 9 9955HX · 64GB"]
+        K3S["k3s single-node"]
+        MINIO[("MinIO<br/>S3 mirror")]
+        MLF["MLflow<br/>tracking + registry"]
+        AF["Airflow<br/>scheduler + workers"]
+        PG[("Postgres")]
+        LCPP["llama.cpp<br/>CPU batch inference"]
+        OBS["Prometheus · Grafana · Loki"]
+    end
+
+    subgraph MAC["MacBook Air M4 · 32GB · Local GPU"]
+        MLX["MLX runtime<br/>interactive inference + small LoRA"]
+        DEV["Jupyter / VS Code"]
+    end
+
+    S3 <-->|rclone sync| MINIO
+    SPOT -.->|log runs| MLF
+    DEV -.->|track| MLF
+    MLF -->|registered| LCPP
+    MLF -->|registered| MLX
+    AF -.->|orchestrates| SPOT
+    AF -.->|orchestrates| LCPP
+
+    AWS <-.Tailscale.-> HL
+    HL <-.Tailscale.-> MAC

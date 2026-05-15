@@ -1,0 +1,25 @@
+%% Lifecycle of a model from "trained in cloud" to "serving production".
+sequenceDiagram
+    autonumber
+    participant AF as Airflow (homelab)
+    participant EC2 as Spot EC2 (cloud)
+    participant S3 as AWS S3
+    participant Reg as MLflow Registry (homelab)
+    participant Minio as MinIO (homelab)
+    participant Serve as Serving (MLX / llama.cpp)
+
+    AF->>EC2: run-instances (Spot, launch template)
+    EC2->>S3: stream checkpoints (every save_steps)
+    EC2->>Reg: log_metric, log_params (over Tailscale)
+    EC2->>S3: write adapter/ + DONE sentinel
+    EC2-->>EC2: self-terminate
+    AF->>S3: detect DONE
+    AF->>Reg: promote_model.py --run-id N
+    Reg->>S3: download adapter
+    Reg->>Reg: validate (peft load)
+    Reg->>Minio: copy adapter + GGUF
+    Reg->>Reg: register version, alias=@candidate
+    AF->>Reg: run eval DAG
+    AF->>Reg: set alias @production (if pass)
+    Serve->>Reg: resolve @production
+    Serve->>Minio: pull weights (cached on first load)

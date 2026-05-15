@@ -1,0 +1,7 @@
+mlx>=0.21
+mlx-lm>=0.20
+fastapi>=0.115
+uvicorn>=0.32
+boto3>=1.35
+mlflow>=2.18
+pydantic>=2.6

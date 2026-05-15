@@ -1,0 +1,11 @@
+owner          = "psavyuk"
+region         = "us-east-1"
+project_prefix = "hml"
+
+# Optional: paste your SSH public key for breakglass access.
+# Prefer Tailscale SSH; only set this if you need it.
+# ssh_pubkey = "ssh-ed25519 AAAA... user@host"
+
+# Optional: pin a specific Deep Learning AMI.
+# Leave empty to use the latest "PyTorch Ubuntu 22.04 GPU" AMI.
+# training_ami_id = "ami-xxxxxxxxxxxxxxxxx"

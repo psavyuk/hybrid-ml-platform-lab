@@ -1,0 +1,81 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mlflow-config
+  namespace: platform
+data:
+  ARTIFACT_ROOT: "s3://mlflow/"
+  MLFLOW_S3_ENDPOINT_URL: "http://minio.platform.svc.cluster.local:9000"
+  BACKEND_STORE: "postgresql+psycopg2://hml:change-me-please@postgres.platform.svc.cluster.local:5432/hml"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mlflow-s3-credentials
+  namespace: platform
+stringData:
+  # Match MinIO root for now. Create a scoped MinIO user before exposing externally.
+  AWS_ACCESS_KEY_ID: minio
+  AWS_SECRET_ACCESS_KEY: change-me-please
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  namespace: platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mlflow }
+  template:
+    metadata:
+      labels: { app: mlflow }
+    spec:
+      initContainers:
+        - name: create-mlflow-bucket
+          image: minio/mc:RELEASE.2025-01-20T14-49-07Z
+          envFrom:
+            - secretRef: { name: minio-root }
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              until mc alias set local http://minio.platform.svc.cluster.local:9000 \
+                "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"; do
+                echo "waiting for minio"; sleep 2
+              done
+              mc mb -p local/mlflow || true
+      containers:
+        - name: mlflow
+          image: ghcr.io/mlflow/mlflow:v2.18.0
+          command: ["bash", "-c"]
+          args:
+            - |
+              pip install --no-cache-dir psycopg2-binary boto3 && \
+              mlflow server \
+                --host 0.0.0.0 --port 5000 \
+                --backend-store-uri "$BACKEND_STORE" \
+                --default-artifact-root "$ARTIFACT_ROOT"
+          envFrom:
+            - configMapRef: { name: mlflow-config }
+            - secretRef:    { name: mlflow-s3-credentials }
+          ports:
+            - { containerPort: 5000, name: http }
+          resources:
+            requests: { cpu: "200m", memory: "512Mi" }
+            limits:   { cpu: "2",    memory: "2Gi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  namespace: platform
+spec:
+  selector: { app: mlflow }
+  ports:
+    - { name: http, port: 5000, targetPort: 5000 }

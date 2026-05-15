@@ -1,0 +1,30 @@
+[project]
+name = "hml-platform"
+version = "0.1.0"
+description = "Shared Python helpers for the hybrid-ml-platform-lab — MLflow promotion, S3↔MinIO sync, registry utilities."
+requires-python = ">=3.11"
+dependencies = [
+    "mlflow>=2.18",
+    "boto3>=1.35",
+    "click>=8.1",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "tenacity>=8.2",
+    "rich>=13.7",
+    "huggingface-hub>=0.24",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
+
+[project.scripts]
+hml-promote = "hml_platform.promote_model:main"
+hml-sync   = "hml_platform.data_sync:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
