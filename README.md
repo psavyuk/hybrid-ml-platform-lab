@@ -25,7 +25,7 @@ Production-like hybrid ML infrastructure built around a local homelab and AWS bu
 | Tier | Hardware | Role |
 |---|---|---|
 | Cloud | AWS EC2 Spot — g6.xlarge (L4 24GB) | Elastic GPU training, large-batch inference |
-| Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 128GB) | k3s control plane, MLflow, Airflow, MinIO, Postgres, observability, CPU batch inference |
+| Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 96GB/128GB) | k3s control plane, MLflow, Airflow, MinIO, Postgres, observability, CPU batch inference |
 | Local GPU | MacBook M4 · 32GB unified memory | Apple-Silicon-native training (small LoRA) and interactive inference via MLX |
 
 ## Architecture
