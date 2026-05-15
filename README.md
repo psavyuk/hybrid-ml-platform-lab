@@ -26,7 +26,7 @@ Production-like hybrid ML infrastructure built around a local homelab and AWS bu
 |---|---|---|
 | Cloud | AWS EC2 Spot — g6.xlarge (L4 24GB) | Elastic GPU training, large-batch inference |
 | Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 128GB) | k3s control plane, MLflow, Airflow, MinIO, Postgres, observability, CPU batch inference |
-| Local GPU | MacBook Air M4 · 32GB unified memory | Apple-Silicon-native training (small LoRA) and interactive inference via MLX |
+| Local GPU | MacBook M4 · 32GB unified memory | Apple-Silicon-native training (small LoRA) and interactive inference via MLX |
 
 ## Architecture
 
@@ -51,7 +51,7 @@ flowchart LR
         OBS["Prometheus · Grafana · Loki"]
     end
 
-    subgraph MAC["MacBook Air M4 · 32GB · Local GPU"]
+    subgraph MAC["MacBook M4 · 32GB · Local GPU"]
         MLX["MLX runtime<br/>interactive inference + small LoRA"]
         DEV["Jupyter / VS Code"]
     end
@@ -105,21 +105,3 @@ scripts/            Convenience wrappers
 5. **Serve**:
    - Mac: `python serving/mac-mlx/serve.py --model <name>@production`
    - Homelab: `kubectl apply -f serving/homelab-llamacpp/deployment.yaml`
-
-## Article series
-
-Each tagged release corresponds to a published article. Drafts live in [`docs/articles/`](docs/articles/).
-
-| Tag | Article | Focus |
-|---|---|---|
-| `v0.1` | Intro: the $300/month ML platform | architecture + cost math |
-| `v0.2` | Bootstrapping the homelab | k3s, MinIO, MLflow, Airflow, Tailscale |
-| `v0.3` | Cloud-side: Spot training that doesn't hurt | Terraform, ECR, Spot strategy, checkpoint discipline |
-| `v0.4` | The promotion seam | S3↔MinIO, MLflow registry, GGUF conversion |
-| `v0.5` | Serving on Apple Silicon | MLX vs llama.cpp, quantization, eval parity |
-| `v0.6` | Observability and cost dashboards | Grafana, $/token, where the money actually goes |
-| `v0.7` | Claude/Codex in the loop | what AI-assisted infra work looks like in practice |
-
-## License
-
-MIT
