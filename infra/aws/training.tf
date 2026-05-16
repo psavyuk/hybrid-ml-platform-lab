@@ -39,8 +39,9 @@ resource "aws_launch_template" "training" {
   }
 
   user_data = base64encode(templatefile("${path.module}/userdata/train.sh.tftpl", {
-    ecr_registry = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com"
-    region       = var.region
+    ghcr_owner       = var.ghcr_owner
+    ghcr_image       = "ghcr.io/${var.ghcr_owner}/${var.ghcr_image_name}"
+    region           = var.region
     artifacts_bucket = aws_s3_bucket.artifacts.bucket
     datasets_bucket  = aws_s3_bucket.datasets.bucket
   }))

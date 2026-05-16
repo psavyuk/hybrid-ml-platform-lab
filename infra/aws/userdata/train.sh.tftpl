@@ -1,19 +1,16 @@
 #!/bin/bash
 # Spot instance bootstrap. Runs once when the instance starts.
-# Pulls training image from ECR, runs it, terminates self on completion.
+# Pulls training image from GHCR, runs it, terminates self on completion.
 set -euxo pipefail
 
 exec > >(tee -a /var/log/train-bootstrap.log) 2>&1
 
 echo "[bootstrap] $(date -Iseconds) starting"
 
-# Wait for ECR auth + Docker (DLAMI ships with both, but be defensive)
+# Wait for Docker (DLAMI ships it, but be defensive)
 until docker info >/dev/null 2>&1; do sleep 2; done
 
-aws ecr get-login-password --region ${region} \
-  | docker login --username AWS --password-stdin ${ecr_registry}
-
-# Read the image tag and run config from instance tags (set at RequestSpotInstance time)
+# Read run config from instance tags (set at RequestSpotInstance time)
 TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
   -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
 INSTANCE_ID=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
@@ -31,17 +28,27 @@ CONFIG_KEY=$(aws ec2 describe-tags \
 
 echo "[bootstrap] image=$IMAGE_TAG run=$RUN_ID config=$CONFIG_KEY"
 
+# GHCR auth: only required for private packages.
+# Store the PAT in SSM Parameter Store at /hml/ghcr-pat (SecureString) if needed.
+# Public packages pull anonymously and this block is a no-op.
+if GHCR_PAT=$(aws ssm get-parameter --name /hml/ghcr-pat --with-decryption \
+              --region ${region} --query Parameter.Value --output text 2>/dev/null); then
+  echo "[bootstrap] private GHCR — logging in"
+  echo "$GHCR_PAT" | docker login ghcr.io -u "${ghcr_owner}" --password-stdin
+fi
+
 # Fetch run config from S3
 aws s3 cp "s3://${artifacts_bucket}/$CONFIG_KEY" /tmp/run.yaml
 
-# Run the training container with GPU
+# Pull and run the training container with GPU
+docker pull "${ghcr_image}:$IMAGE_TAG"
 docker run --rm --gpus all \
   -e RUN_ID="$RUN_ID" \
   -e ARTIFACTS_BUCKET="${artifacts_bucket}" \
   -e DATASETS_BUCKET="${datasets_bucket}" \
   -e MLFLOW_TRACKING_URI="$MLFLOW_TRACKING_URI" \
   -v /tmp/run.yaml:/workspace/run.yaml:ro \
-  "${ecr_registry}/hml-training:$IMAGE_TAG" \
+  "${ghcr_image}:$IMAGE_TAG" \
   python -u train.py --config /workspace/run.yaml
 
 echo "[bootstrap] training done, terminating"

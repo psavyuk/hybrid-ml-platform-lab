@@ -3,12 +3,17 @@
 flowchart LR
     subgraph AWS["AWS · us-east-1"]
         S3[("S3<br/>datasets + artifacts")]
-        ECR["ECR<br/>training image"]
         SPOT["EC2 Spot g6.xlarge<br/>L4 24GB · ~$0.50/hr"]
         S3 --> SPOT
-        ECR --> SPOT
         SPOT -->|adapter| S3
     end
+
+    subgraph GH["GitHub"]
+        GHCR["GHCR<br/>training image"]
+        ACTIONS["Actions<br/>build &amp; push"]
+        ACTIONS --> GHCR
+    end
+    GHCR --> SPOT
 
     subgraph HL["Homelab · MS-A2 · Ryzen 9 9955HX · 64GB"]
         K3S["k3s single-node"]
