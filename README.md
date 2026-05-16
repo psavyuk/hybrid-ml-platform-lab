@@ -25,7 +25,7 @@ Production-like hybrid ML infrastructure built around a local homelab and AWS bu
 | Tier | Hardware | Role |
 |---|---|---|
 | Cloud | AWS EC2 Spot — g6.xlarge (L4 24GB) | Elastic GPU training, large-batch inference |
-| Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 96GB/128GB) | k3s control plane, MLflow, Airflow, MinIO, Postgres, observability, CPU batch inference |
+| Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 96GB/128GB), running **Proxmox VE 8.x** | Hypervisor; one VM (`hml-platform`) runs k3s + MLflow + Airflow + MinIO + Postgres + observability + CPU batch inference |
 | Local GPU | MacBook M4 · 32GB unified memory | Apple-Silicon-native training (small LoRA) and interactive inference via MLX |
 
 > The homelab tier is hardware-agnostic. Any similar mini-PC / NUC-class server with comparable CPU and RAM works — Beelink GTR, GMKtec NucBox, Minisforum MS-01, generic NUC-class boxes with ≥32GB RAM. The MS-A2 is just what this lab happens to use.
@@ -49,13 +49,19 @@ flowchart LR
     GHCR --> SPOT
 
     subgraph HL["Homelab · MS-A2 · Ryzen 9 9955HX · 64GB"]
-        K3S["k3s single-node"]
-        MINIO[("MinIO<br/>S3 mirror")]
-        MLF["MLflow<br/>tracking + registry"]
-        AF["Airflow<br/>scheduler + workers"]
-        PG[("Postgres")]
-        LCPP["llama.cpp<br/>CPU batch inference"]
-        OBS["Prometheus · Grafana · Loki"]
+        direction TB
+        subgraph PROX["Proxmox VE 8.x"]
+            direction TB
+            subgraph VM["VM: hml-platform · 12 vCPU · 48GB"]
+                K3S["k3s single-node"]
+                MINIO[("MinIO<br/>S3 mirror")]
+                MLF["MLflow<br/>tracking + registry"]
+                AF["Airflow<br/>scheduler + workers"]
+                PG[("Postgres")]
+                LCPP["llama.cpp<br/>CPU batch inference"]
+                OBS["Prometheus · Grafana · Loki"]
+            end
+        end
     end
 
     subgraph MAC["MacBook M4 · 32GB · Local GPU"]
@@ -93,9 +99,10 @@ Details and config in [workloads/qlora-finetune/README.md](workloads/qlora-finet
 ## Repo layout
 
 ```
-infra/aws/          Terraform: VPC, S3, Spot launch template, IAM
-.github/workflows/  CI — builds training image to GHCR on push
-infra/homelab/      k3s bootstrap + manifests (MinIO, MLflow, Postgres, Airflow)
+infra/aws/             Terraform: VPC, S3, Spot launch template, IAM
+.github/workflows/     CI — builds training image to GHCR on push
+infra/homelab/proxmox/ Terraform + cloud-init for the platform VM on Proxmox
+infra/homelab/         k3s bootstrap + manifests (MinIO, MLflow, Postgres, Airflow) — runs inside the VM
 platform/           Shared Python: MLflow promotion, S3↔MinIO sync, registry helpers
 workloads/          ML workloads (qlora-finetune; more later)
 serving/            Inference deployments (mac-mlx, homelab-llamacpp)
@@ -106,7 +113,7 @@ scripts/            Convenience wrappers
 
 ## Quickstart
 
-1. **Homelab**: `infra/homelab/bootstrap.sh` — installs k3s + Tailscale, deploys MinIO + MLflow + Postgres + Airflow + observability
+1. **Homelab**: install Proxmox VE on bare metal, then `cd infra/homelab/proxmox/terraform && terraform apply` to provision the platform VM, then SSH in and run `infra/homelab/bootstrap.sh` — installs k3s + Tailscale, deploys MinIO + MLflow + Postgres + Airflow + observability
 2. **AWS**: `cd infra/aws && terraform init && terraform apply` — provisions S3, Spot launch template, IAM
    *(The training image lives on GHCR; CI builds it on push, no AWS-side container registry required.)*
 3. **Train**: `make -C workloads/qlora-finetune train` — builds + pushes image, kicks off Spot training, logs to MLflow over Tailscale

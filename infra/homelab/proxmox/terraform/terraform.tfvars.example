@@ -1,0 +1,18 @@
+proxmox_endpoint  = "https://ms-a2.tailnet.ts.net:8006"
+# Generate at: Proxmox UI -> Datacenter -> Permissions -> API Tokens.
+# Grant PVEVMAdmin on /vms.
+proxmox_api_token = "root@pam!terraform=00000000-0000-0000-0000-000000000000"
+
+# Reusable, ephemeral, with tag:platform. See infra/homelab/tailscale/README.md.
+tailscale_authkey = "tskey-auth-xxxxxxxxxxxx"
+
+# Public key authorized on the VM (paired with your local id_ed25519 or id_github_new).
+ssh_pubkey = "ssh-ed25519 AAAA... user@host"
+
+# Override defaults if your hardware differs.
+# node_name           = "ms-a2"
+# template_id         = 9000
+# platform_cores      = 12
+# platform_memory_mb  = 49152
+# platform_disk_gb    = 500
+# storage_pool        = "local-lvm"

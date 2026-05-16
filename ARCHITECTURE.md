@@ -15,6 +15,16 @@
 
 The Ryzen 9 9955HX is a workstation-class CPU (16C/32T Zen 5) but the integrated Radeon 610M is two compute units — useless for ML kernels. Future: an OCuLink eGPU would unlock on-prem fine-tuning and a third GPU serving target; the platform is designed not to need it.
 
+### Proxmox VE as the homelab control plane
+
+The MS-A2 runs **Proxmox VE 8.x** at the bare metal. All homelab services live inside a single VM (`hml-platform`, 12 vCPU / 48 GB / 500 GB) that Proxmox manages.
+
+**Why a hypervisor for a one-box lab:** snapshot + rollback before risky changes; clean isolation between the platform and any experimental VMs; out-of-band web UI when k3s is broken; and a clean future path for **PCIe passthrough** if an OCuLink eGPU lands — a separate `hml-edge` VM gets the GPU without disturbing `hml-platform`.
+
+**VM provisioning is declarative:** Terraform (`infra/homelab/proxmox/terraform/`) using the `bpg/proxmox` provider clones a cloud-init-enabled Ubuntu 24.04 template, sets resources, and renders a cloud-init user-data file that installs `qemu-guest-agent` and joins Tailscale on first boot. After cloud-init finishes, `infra/homelab/bootstrap.sh` runs *inside* the VM to lay down k3s + MLflow + MinIO + Postgres + Airflow + observability.
+
+**Backups are the recovery story.** Single-node Proxmox is not HA. A nightly `vzdump` job (`vzdump-s3.sh`) snapshots the whole platform VM and ships the `.vma.zst` to the AWS artifacts bucket under `backups/proxmox/<vmid>/<date>/`. Restore is a `qmrestore` away. Proxmox Backup Server would be nicer but needs a second machine — out of scope here.
+
 ### MacBook M4
 
 32GB of unified memory on Apple Silicon runs 7–13B models at conversational latency via MLX. For an indie ML setup, this is the most cost-effective interactive inference target available - there is no cloud equivalent at the same $/token for low-volume usage. The M4 GPU also handles small LoRA training (≤ 3B base models) at acceptable speed.
@@ -92,6 +102,8 @@ Each article in the series ends with a "what was AI-assisted, what wasn't, and w
 
 ## Decision log
 
+- **Proxmox VE over bare-metal Ubuntu**: trades a thin hypervisor layer for snapshot, rollback, isolation, and a clean future path for PCIe passthrough. The overhead on Zen 5 is in the low single digits %, well worth it for the operational ergonomics.
+- **One VM over multiple**: a single `hml-platform` VM running all services is easier to back up and reason about than splitting MinIO, MLflow, Airflow into separate VMs. Revisit if scale or blast-radius concerns emerge.
 - **MLflow over W&B**: self-hostable, free, owns the registry. W&B is nicer for experiment UX but is a SaaS the article reader may not want to depend on.
 - **Airflow over Argo Workflows / Prefect**: most readers already know Airflow's mental model; DAGs are first-class in the article narrative; the homelab can run Airflow comfortably on the MS-A2. Argo would be more k8s-native but adds a learning curve for the audience.
 - **MinIO over Garage / SeaweedFS**: most mature S3 emulation, broadest client compatibility. Garage is interesting but younger.
