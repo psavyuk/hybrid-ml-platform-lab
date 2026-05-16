@@ -1,12 +1,18 @@
 # Homelab
 
-Single-node k3s on the MINISFORUM MS-A2. This is the always-on platform tier: orchestration, registry, artifact storage, observability.
+Single-node k3s inside a Proxmox VM on the MINISFORUM MS-A2. This is the always-on platform tier: orchestration, registry, artifact storage, observability.
 
-## Hardware assumed
+## Where this runs
 
-- MINISFORUM MS-A2 — Ryzen 9 9955HX, 64 GB DDR5-5600 (expandable to 128 GB), 2× NVMe slots
-- No GPU. CPU-only inference via `llama.cpp`
-- OS: Ubuntu Server 24.04 LTS
+The MS-A2 runs **Proxmox VE 8.x** at the bare metal — see [`proxmox/`](proxmox/) for VM provisioning. The `bootstrap.sh` in this directory runs **inside the `hml-platform` VM** (Ubuntu 24.04, 12 vCPU, 48 GB RAM, 500 GB disk), not on the Proxmox host directly.
+
+If you're skipping Proxmox and running k3s on bare-metal Ubuntu, the same bootstrap script still works — Proxmox is the recommended-but-not-required base layer.
+
+## Hardware assumed (the VM)
+
+- 12 vCPU (host-pinned), 48 GB RAM, 500 GB virtio disk
+- No GPU (CPU-only inference via `llama.cpp`)
+- OS: Ubuntu Server 24.04 LTS, cloud-init-provisioned
 
 ## What gets installed
 

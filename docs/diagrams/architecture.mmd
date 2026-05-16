@@ -16,13 +16,19 @@ flowchart LR
     GHCR --> SPOT
 
     subgraph HL["Homelab · MS-A2 · Ryzen 9 9955HX · 64GB"]
-        K3S["k3s single-node"]
-        MINIO[("MinIO<br/>S3 mirror")]
-        MLF["MLflow<br/>tracking + registry"]
-        AF["Airflow<br/>scheduler + workers"]
-        PG[("Postgres")]
-        LCPP["llama.cpp<br/>CPU batch inference"]
-        OBS["Prometheus · Grafana · Loki"]
+        direction TB
+        subgraph PROX["Proxmox VE 8.x"]
+            direction TB
+            subgraph VM["VM: hml-platform · 12 vCPU · 48GB"]
+                K3S["k3s single-node"]
+                MINIO[("MinIO<br/>S3 mirror")]
+                MLF["MLflow<br/>tracking + registry"]
+                AF["Airflow<br/>scheduler + workers"]
+                PG[("Postgres")]
+                LCPP["llama.cpp<br/>CPU batch inference"]
+                OBS["Prometheus · Grafana · Loki"]
+            end
+        end
     end
 
     subgraph MAC["MacBook M4 · 32GB · Local GPU"]
