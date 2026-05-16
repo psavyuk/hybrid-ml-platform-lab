@@ -99,15 +99,15 @@ Details and config in [workloads/qlora-finetune/README.md](workloads/qlora-finet
 ## Repo layout
 
 ```
-infra/aws/             Terraform: VPC, S3, Spot launch template, IAM
 .github/workflows/     CI — builds training image to GHCR on push
-infra/homelab/proxmox/ Terraform + cloud-init for the platform VM on Proxmox
+infra/aws/             Terraform: VPC, S3, Spot launch template, IAM
 infra/homelab/         k3s bootstrap + manifests (MinIO, MLflow, Postgres, Airflow) — runs inside the VM
+infra/homelab/proxmox/ Terraform + cloud-init for the platform VM on Proxmox
 platform/           Shared Python: MLflow promotion, S3↔MinIO sync, registry helpers
 workloads/          ML workloads (qlora-finetune; more later)
 serving/            Inference deployments (mac-mlx, homelab-llamacpp)
 bench/              Cost + latency benchmarks, $/token comparisons
-docs/               Architecture notes, article drafts, diagrams
+docs/               Architecture notes, diagrams
 scripts/            Convenience wrappers
 ```
 
