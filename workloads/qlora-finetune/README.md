@@ -32,11 +32,13 @@ For the first iteration we'll subsample to 20k examples and use a single canonic
 End-to-end on Spot:
 
 ```bash
-# Builds the image, pushes to ECR, kicks off Spot via the launch template
+# Builds the image, pushes to GHCR, kicks off Spot via the launch template
 make train RUN_NAME=fncall-v1
 ```
 
-The Airflow DAG `train_qlora` wraps this for scheduled / triggered runs.
+In CI, `.github/workflows/build-training-image.yml` builds + pushes to GHCR automatically on every push to `workloads/qlora-finetune/`. The local `make push` is for fast-iteration debugging.
+
+The Airflow DAG `train_qlora` wraps the Spot kickoff for scheduled / triggered runs (it expects the image to already exist on GHCR — usually CI gets there first).
 
 Locally on the Mac (smaller config, MLX-based — see `config/llama32-3b-mlx.yaml`):
 

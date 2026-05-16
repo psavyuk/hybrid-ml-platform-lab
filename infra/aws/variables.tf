@@ -48,3 +48,15 @@ variable "ssh_pubkey" {
   description = "Public SSH key for breakglass access to Spot instances. Tailscale SSH preferred."
   default     = ""
 }
+
+variable "ghcr_owner" {
+  type        = string
+  description = "GitHub owner (user or org) hosting the training image on GHCR."
+  default     = "psavyuk"
+}
+
+variable "ghcr_image_name" {
+  type        = string
+  description = "GHCR image name (without registry/owner prefix)."
+  default     = "hml-training"
+}

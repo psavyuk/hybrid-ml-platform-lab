@@ -6,10 +6,6 @@ output "artifacts_bucket" {
   value = aws_s3_bucket.artifacts.bucket
 }
 
-output "ecr_repository_url" {
-  value = aws_ecr_repository.training.repository_url
-}
-
 output "training_launch_template_id" {
   value = aws_launch_template.training.id
 }

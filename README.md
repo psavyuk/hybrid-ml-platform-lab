@@ -36,12 +36,17 @@ Production-like hybrid ML infrastructure built around a local homelab and AWS bu
 flowchart LR
     subgraph AWS["AWS · us-east-1"]
         S3[("S3<br/>datasets + artifacts")]
-        ECR["ECR<br/>training image"]
         SPOT["EC2 Spot g6.xlarge<br/>L4 24GB · ~$0.50/hr"]
         S3 --> SPOT
-        ECR --> SPOT
         SPOT -->|adapter| S3
     end
+
+    subgraph GH["GitHub"]
+        GHCR["GHCR<br/>training image"]
+        ACTIONS["Actions<br/>build &amp; push"]
+        ACTIONS --> GHCR
+    end
+    GHCR --> SPOT
 
     subgraph HL["Homelab · MS-A2 · Ryzen 9 9955HX · 64GB"]
         K3S["k3s single-node"]
@@ -88,7 +93,8 @@ Details and config in [workloads/qlora-finetune/README.md](workloads/qlora-finet
 ## Repo layout
 
 ```
-infra/aws/          Terraform: VPC, S3, ECR, Spot launch template, IAM
+infra/aws/          Terraform: VPC, S3, Spot launch template, IAM
+.github/workflows/  CI — builds training image to GHCR on push
 infra/homelab/      k3s bootstrap + manifests (MinIO, MLflow, Postgres, Airflow)
 platform/           Shared Python: MLflow promotion, S3↔MinIO sync, registry helpers
 workloads/          ML workloads (qlora-finetune; more later)
@@ -101,7 +107,8 @@ scripts/            Convenience wrappers
 ## Quickstart
 
 1. **Homelab**: `infra/homelab/bootstrap.sh` — installs k3s + Tailscale, deploys MinIO + MLflow + Postgres + Airflow + observability
-2. **AWS**: `cd infra/aws && terraform init && terraform apply` — provisions S3, ECR, Spot launch template, IAM
+2. **AWS**: `cd infra/aws && terraform init && terraform apply` — provisions S3, Spot launch template, IAM
+   *(The training image lives on GHCR; CI builds it on push, no AWS-side container registry required.)*
 3. **Train**: `make -C workloads/qlora-finetune train` — builds + pushes image, kicks off Spot training, logs to MLflow over Tailscale
 4. **Promote**: `python platform/promote_model.py --run-id <id>` — mirrors adapter to MinIO, registers model, converts to GGUF
 5. **Serve**:

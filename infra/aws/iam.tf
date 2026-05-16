@@ -38,20 +38,15 @@ data "aws_iam_policy_document" "training_buckets" {
     ]
   }
 
+  # Optional: read the GHCR PAT from SSM Parameter Store for private packages.
+  # Public packages don't require this; the userdata script skips login if the
+  # parameter is missing.
   statement {
-    sid       = "EcrPull"
-    actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid = "EcrPullRepo"
-    actions = [
-      "ecr:BatchCheckLayerAvailability",
-      "ecr:GetDownloadUrlForLayer",
-      "ecr:BatchGetImage",
+    sid       = "GhcrPatParam"
+    actions   = ["ssm:GetParameter", "ssm:GetParameters"]
+    resources = [
+      "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/hml/ghcr-pat",
     ]
-    resources = [aws_ecr_repository.training.arn]
   }
 }
 
