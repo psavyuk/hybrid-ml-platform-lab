@@ -11,13 +11,13 @@
 
 ## Hardware constraints that shape the design
 
-### MS-A2 has no dedicated GPU (yet)
+### MS-A2 Ryzen 9 9955HX (16C/32T)
 
-The Ryzen 9 9955HX is a workstation-class CPU (16C/32T Zen 5) but the integrated Radeon 610M is two compute units — useless for ML kernels. The MS-A2 has an OCuLink port that supports eGPU expansion (e.g. an RTX 4070 in an external enclosure), but this repo assumes you don't have one. **Consequence today:** no on-prem GPU training, no on-prem GPU inference. The MS-A2 is a *platform* tier (orchestration, storage, observability) plus a CPU-batch inference target. **Future:** an OCuLink eGPU would unlock on-prem fine-tuning and a third GPU serving target; the platform is designed not to need it.
+The Ryzen 9 9955HX is a workstation-class CPU (16C/32T Zen 5) but the integrated Radeon 610M is two compute units — useless for ML kernels. Future: an OCuLink eGPU would unlock on-prem fine-tuning and a third GPU serving target; the platform is designed not to need it.
 
-### MacBook M4 is the strongest GPU inference device you own
+### MacBook M4
 
-32GB of unified memory on Apple Silicon runs 7–13B models at conversational latency via MLX. For an indie ML setup, this is the most cost-effective interactive inference target available — there is no cloud equivalent at the same $/token for low-volume usage. The M4 GPU also handles small LoRA training (≤ 3B base models) at acceptable speed. **Consequence:** the Mac is the *local GPU* tier — first-class serving target and lightweight training target, not just a dev box.
+32GB of unified memory on Apple Silicon runs 7–13B models at conversational latency via MLX. For an indie ML setup, this is the most cost-effective interactive inference target available - there is no cloud equivalent at the same $/token for low-volume usage. The M4 GPU also handles small LoRA training (≤ 3B base models) at acceptable speed.
 
 ### AWS Spot is cheap but interruptible
 

@@ -28,6 +28,8 @@ Production-like hybrid ML infrastructure built around a local homelab and AWS bu
 | Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 96GB/128GB) | k3s control plane, MLflow, Airflow, MinIO, Postgres, observability, CPU batch inference |
 | Local GPU | MacBook M4 · 32GB unified memory | Apple-Silicon-native training (small LoRA) and interactive inference via MLX |
 
+> The homelab tier is hardware-agnostic. Any similar mini-PC / NUC-class server with comparable CPU and RAM works — Beelink GTR, GMKtec NucBox, Minisforum MS-01, generic NUC-class boxes with ≥32GB RAM. The MS-A2 is just what this lab happens to use.
+
 ## Architecture
 
 ```mermaid
