@@ -15,7 +15,7 @@ import click
 # Spot price snapshot for common training instances (USD/hr, us-east-1, mid-2025).
 # Replace with live AWS Pricing API lookups if you want freshness.
 SPOT_SNAPSHOT = {
-    "g6.xlarge":  0.484,
+    "g6.xlarge":  0.371,
     "g6.2xlarge": 0.610,
     "g5.xlarge":  0.460,
     "g4dn.xlarge": 0.210,

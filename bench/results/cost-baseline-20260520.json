@@ -1,0 +1,21 @@
+{
+  "workload_hours": 1.5,
+  "cloud": {
+    "instance": "g6.xlarge",
+    "spot_per_hr": 0.371,
+    "total": 0.5565
+  },
+  "homelab": {
+    "amortized_per_hr": 0.0708,
+    "power_per_hr": 0.0043,
+    "total_per_hr": 0.0751,
+    "total": 0.1127
+  },
+  "ratio_cloud_to_home": 4.94,
+  "assumptions": {
+    "homelab_capex": 1860.0,
+    "homelab_watts": 50.0,
+    "kwh_rate": 0.087,
+    "amortization_years": 3.0
+  }
+}

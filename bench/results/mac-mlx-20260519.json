@@ -1,0 +1,93 @@
+{
+  "records": [
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 80,
+      "elapsed_s": 3.81,
+      "completion_tokens": 82,
+      "tokens_per_s": 21.52,
+      "prompt_idx": 0,
+      "repeat": 0
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 80,
+      "elapsed_s": 1.801,
+      "completion_tokens": 82,
+      "tokens_per_s": 45.54,
+      "prompt_idx": 0,
+      "repeat": 1
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 80,
+      "elapsed_s": 1.758,
+      "completion_tokens": 82,
+      "tokens_per_s": 46.65,
+      "prompt_idx": 0,
+      "repeat": 2
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 77,
+      "elapsed_s": 2.804,
+      "completion_tokens": 128,
+      "tokens_per_s": 45.64,
+      "prompt_idx": 1,
+      "repeat": 0
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 77,
+      "elapsed_s": 2.778,
+      "completion_tokens": 128,
+      "tokens_per_s": 46.08,
+      "prompt_idx": 1,
+      "repeat": 1
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 77,
+      "elapsed_s": 2.694,
+      "completion_tokens": 128,
+      "tokens_per_s": 47.52,
+      "prompt_idx": 1,
+      "repeat": 2
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 84,
+      "elapsed_s": 2.504,
+      "completion_tokens": 111,
+      "tokens_per_s": 44.33,
+      "prompt_idx": 2,
+      "repeat": 0
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 84,
+      "elapsed_s": 2.367,
+      "completion_tokens": 111,
+      "tokens_per_s": 46.9,
+      "prompt_idx": 2,
+      "repeat": 1
+    },
+    {
+      "target": "http://localhost:8080",
+      "prompt_chars": 84,
+      "elapsed_s": 2.371,
+      "completion_tokens": 111,
+      "tokens_per_s": 46.81,
+      "prompt_idx": 2,
+      "repeat": 2
+    }
+  ],
+  "summary": {
+    "http://localhost:8080": {
+      "tokens_per_s_median": 46.08,
+      "tokens_per_s_p90": 46.9,
+      "elapsed_s_median": 2.504,
+      "samples": 9
+    }
+  }
+}

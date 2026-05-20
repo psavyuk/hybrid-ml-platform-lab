@@ -40,9 +40,9 @@ data/raw/
 data/processed/
 data/xlam-mlx/
 
-# Bench output
-bench/results/*.json
-!bench/results/README.md
+# Bench output — committed results are intentional reproducibility anchors.
+# Local-only test files: name them *.local.json to keep them out of git.
+bench/results/*.local.json
 
 # Editor / OS
 .idea/
