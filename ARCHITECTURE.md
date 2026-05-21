@@ -17,7 +17,7 @@ The Ryzen 9 9955HX is a workstation-class CPU (16C/32T Zen 5) but the integrated
 
 ### Proxmox VE as the homelab control plane
 
-The MS-A2 runs **Proxmox VE 8.x** at the bare metal. All homelab services live inside a single VM (`hml-platform`, 12 vCPU / 48 GB / 500 GB) that Proxmox manages.
+The MS-A2 runs **Proxmox VE 9.1.1** at the bare metal. All homelab services live inside a single VM (`hml-platform`, 12 vCPU / 48 GB / 500 GB) that Proxmox manages.
 
 **Why a hypervisor for a one-box lab:** snapshot + rollback before risky changes; clean isolation between the platform and any experimental VMs; out-of-band web UI when k3s is broken; and a clean future path for **PCIe passthrough** if an OCuLink eGPU lands — a separate `hml-edge` VM gets the GPU without disturbing `hml-platform`.
 
