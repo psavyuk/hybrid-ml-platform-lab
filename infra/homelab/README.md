@@ -4,7 +4,7 @@ Single-node k3s inside a Proxmox VM on the MINISFORUM MS-A2. This is the always-
 
 ## Where this runs
 
-The MS-A2 runs **Proxmox VE 8.x** at the bare metal — see [`proxmox/`](proxmox/) for VM provisioning. The `bootstrap.sh` in this directory runs **inside the `hml-platform` VM** (Ubuntu 24.04, 12 vCPU, 48 GB RAM, 500 GB disk), not on the Proxmox host directly.
+The MS-A2 runs **Proxmox VE 9.1.1** at the bare metal — see [`proxmox/`](proxmox/) for VM provisioning. The `bootstrap.sh` in this directory runs **inside the `hml-platform` VM** (Ubuntu 24.04, 12 vCPU, 48 GB RAM, 500 GB disk), not on the Proxmox host directly.
 
 If you're skipping Proxmox and running k3s on bare-metal Ubuntu, the same bootstrap script still works — Proxmox is the recommended-but-not-required base layer.
 

@@ -1,6 +1,6 @@
 # Proxmox VE
 
-The MS-A2 runs **Proxmox VE 8.x** at the bare metal. Everything else — k3s, MLflow, MinIO, Airflow, observability — runs inside VMs that Proxmox manages.
+The MS-A2 runs **Proxmox VE 9.1.1** at the bare metal. Everything else — k3s, MLflow, MinIO, Airflow, observability — runs inside VMs that Proxmox manages.
 
 ## Why Proxmox here
 
@@ -30,7 +30,7 @@ A single platform VM is intentional. Split if you outgrow it.
 
 ## First-time setup
 
-1. **Install Proxmox VE 8.x** on the MS-A2 from the ISO. Defaults are fine for a single-node lab.
+1. **Install Proxmox VE 9.1.1** on the MS-A2 from the ISO. Defaults are fine for a single-node lab.
 
 2. **Create a cloud-init-enabled Ubuntu 24.04 template.** On the Proxmox host:
 

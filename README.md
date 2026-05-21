@@ -25,7 +25,7 @@ Production-like hybrid ML infrastructure built around a local homelab and AWS bu
 | Tier | Hardware | Role |
 |---|---|---|
 | Cloud | AWS EC2 Spot — g6.xlarge (L4 24GB) | Elastic GPU training, large-batch inference |
-| Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 96GB/128GB), running **Proxmox VE 8.x** | Hypervisor; one VM (`hml-platform`) runs k3s + MLflow + Airflow + MinIO + Postgres + observability + CPU batch inference |
+| Homelab platform | MINISFORUM MS-A2 — Ryzen 9 9955HX · 16C/32T · 64GB DDR5-5600 (expandable to 96GB/128GB), running **Proxmox VE 9.1.1** | Hypervisor; one VM (`hml-platform`) runs k3s + MLflow + Airflow + MinIO + Postgres + observability + CPU batch inference |
 | Local GPU | MacBook M4 · 32GB unified memory | Apple-Silicon-native training (small LoRA) and interactive inference via MLX |
 
 > The homelab tier is hardware-agnostic. Any similar mini-PC / NUC-class server with comparable CPU and RAM works — Beelink GTR, GMKtec NucBox, Minisforum MS-01, generic NUC-class boxes with ≥32GB RAM. The MS-A2 is just what this lab happens to use.
@@ -50,7 +50,7 @@ flowchart LR
 
     subgraph HL["Homelab · MS-A2 · Ryzen 9 9955HX · 64GB"]
         direction TB
-        subgraph PROX["Proxmox VE 8.x"]
+        subgraph PROX["Proxmox VE 9.1.1"]
             direction TB
             subgraph VM["VM: hml-platform · 12 vCPU · 48GB"]
                 K3S["k3s single-node"]

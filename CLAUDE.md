@@ -14,7 +14,7 @@ If you think one of these should change, raise it as a question. Do not silently
 
 - **Orchestration**: Airflow. Not Argo Workflows, not Prefect.
 - **Container registry**: GHCR. ECR was removed in PR #1; do not re-introduce it.
-- **Hypervisor**: Proxmox VE 8.x with the `bpg/proxmox` Terraform provider. Not `Telmate/proxmox` (dormant).
+- **Hypervisor**: Proxmox VE 9.1.1 with the `bpg/proxmox` Terraform provider. Not `Telmate/proxmox` (dormant).
 - **Homelab compute**: a single VM (`hml-platform`). Not multiple VMs, not bare metal.
 - **Training**: AWS EC2 Spot, `g6.xlarge` (L4 24GB) via launch template, one-shot per run.
 - **Inference runtimes**: MLX on Mac (interactive), llama.cpp on MS-A2 CPU (batch). Each native to its hardware.
