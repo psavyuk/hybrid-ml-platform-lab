@@ -193,8 +193,6 @@ scripts/                Convenience wrappers
 - [ ] Multi-node training experiment
 - [ ] Cost-per-token comparison at inference scale
 
-Articles drop in [docs/articles/](docs/articles/) as they're published.
-
 ---
 
 ## Articles
@@ -210,8 +208,6 @@ More on [petrosaviuk.substack.com](https://petrosaviuk.substack.com).
 Found a number that doesn't reproduce, a config that won't apply, or a decision you'd argue against? [Open an issue](https://github.com/psavyuk/hybrid-ml-platform-lab/issues) — disagreement is welcome.
 
 If you build something on top of this, I'd love to see it. Reach out via [Substack](https://petrosaviuk.substack.com) or [LinkedIn](https://www.linkedin.com/in/petro-saviuk).
-
-⭐ **Star the repo** if the cost economics interest you — it helps others discover the project.
 
 ---
 
