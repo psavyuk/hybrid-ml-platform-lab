@@ -29,13 +29,29 @@ Sample output (the values above; real measured run with this lab's actual capex 
 
 ## latency_bench.py
 
-Sends identical prompts to each serving target and records: time-to-first-token, tokens/s, total latency. Defaults to a built-in 3-prompt set; pass `--prompts` for a custom JSONL.
+Sends identical prompts to each serving target and records: time-to-first-token, tokens/s, total latency. Defaults to a built-in 3-prompt set; pass `--prompts-file` for a custom JSONL.
 
 ```bash
 python latency_bench.py \
     --targets http://localhost:8080,http://llamacpp.serving.svc:8080 \
     --out results/latency-$(date +%Y%m%d).json
 ```
+
+### Concurrency sweep
+
+`--concurrency N` issues requests through a thread pool and adds aggregate-throughput stats to the summary: `aggregate_tokens_per_s` (total completion tokens ÷ wall-clock), `requests_per_s`, and `errors`. Per-request `tokens_per_s_median` still measures individual request latency — the gap between the two is the batch-serving story.
+
+```bash
+# sweep a GPU target: single-stream vs batch
+for c in 1 8 32; do
+  python latency_bench.py \
+      --targets http://l4-spot:8000 \
+      --concurrency $c --repeats $c --warmup 2 \
+      --out results/aws-l4-c${c}-$(date +%Y%m%d).json
+done
+```
+
+Size `--repeats` to at least the concurrency level so the pool stays saturated. `--warmup N` sends unrecorded requests first (cold-start / prompt-cache fill); it defaults to 0 so single-stream runs stay comparable with the earlier committed results.
 
 ## Measured results
 
